@@ -13,7 +13,7 @@ The project focuses on privacy, local execution, deterministic validation, and a
 
 ## Demo
 
-![Smart Home Dashboard](./assets/smart-home-dashboard.png)
+![AI Voice Assistant Smart Home Dashboard](assets/ai-voice-assistant-smart-home-dashboard.png)
 
 ---
 
@@ -29,6 +29,8 @@ The system updates a local `devices.json` file and displays the current device s
 
 ## Architecture
 
+![Local AI Voice Assistant Architecture](assets/local-ai-voice-assistant-architecture.png)
+
 ```text
 Voice Command
      ↓
@@ -42,6 +44,12 @@ devices.json
      ↓
 Local Web Dashboard
 ```
+
+The project separates the voice-processing flow from the smart-home dashboard flow.
+
+The main assistant loop handles wake-word detection, speech-to-text conversion, prompt construction, LLM inference, command extraction, validation, and state updates.
+
+The dashboard runs separately through a local web server and reads the current device state from `devices.json`.
 
 ---
 
@@ -91,7 +99,8 @@ server_smart_home/
   script.js
   style.css
 assets/
-  smart-home-dashboard.png
+  ai-voice-assistant-smart-home-dashboard.png
+  local-ai-voice-assistant-architecture.png
 README.md
 LICENSE
 requirements.txt
@@ -182,6 +191,20 @@ The validation logic:
 * Allows multi-action commands only when they match a defined routine
 
 This approach keeps the LLM flexible while making the final device updates predictable and controlled.
+
+---
+
+## Local State Management
+
+The smart-home state is stored in:
+
+```text
+server_smart_home/devices.json
+```
+
+The assistant updates this file after validating the LLM output.
+
+To reduce the chance of corrupted state updates, the project uses an atomic replacement approach when writing the updated JSON state.
 
 ---
 
